@@ -1,0 +1,36 @@
+{
+  "name": "new-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:web": "vite --port 5173 --strictPort",
+    "dev:api": "cd backend && .venv\\Scripts\\python -m uvicorn app.main:app --port 8100",
+    "dev:all": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "build": "vite build",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "cmdk": "^1.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

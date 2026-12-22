@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Target Shop</title>
+    <script>
+      /* Runs before first paint: apply theme + reduced-motion preference so there is no flash.
+         - theme: localStorage ts_theme ("light" | "dark"), otherwise prefers-color-scheme.
+         - reduced motion: localStorage ts_reduce_motion="1", or ?reduceMotion / #/route?reduceMotion
+           (persisted; reduceMotion=0|false|off clears it). Sets <html data-reduce-motion>. */
+      (function () {
+        var d = document.documentElement
+        function get(k) {
+          try {
+            return window.localStorage.getItem(k)
+          } catch (e) {
+            return null /* storage blocked */
+          }
+        }
+        function set(k, v) {
+          try {
+            if (v === null) window.localStorage.removeItem(k)
+            else window.localStorage.setItem(k, v)
+          } catch (e) {
+            /* storage blocked: preference applies to this page load only */
+          }
+        }
+        /* theme: stored choice, else prefers-color-scheme (also when storage throws) */
+        var t = get('ts_theme')
+        if (t !== 'light' && t !== 'dark') {
+          t = 'light'
+          try {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'
+          } catch (e) {}
+        }
+        d.setAttribute('data-theme', t)
+        /* reduced motion: query/hash-query parsed independently of storage */
+        var on = false
+        try {
+          var m = /[?&#]reduceMotion(?=[=&#\s]|$)(?:=([^&#\s]*))?/i.exec(window.location.search + ' ' + window.location.hash)
+          if (m) {
+            var v = (m[1] || '').toLowerCase()
+            if (v === '0' || v === 'false' || v === 'off') set('ts_reduce_motion', null)
+            else {
+              on = true
+              set('ts_reduce_motion', '1')
+            }
+          } else {
+            on = get('ts_reduce_motion') === '1'
+          }
+        } catch (e) {}
+        if (on) d.setAttribute('data-reduce-motion', 'true')
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
